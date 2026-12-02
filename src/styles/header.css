@@ -110,6 +110,26 @@ body.in-project-view .fixed-top-header {
   }
 }
 
+@media (max-width: 767px) {
+  body.in-project-view.project-has-sections .fixed-top-header {
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 0.7rem;
+    background: rgba(36, 17, 16, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(244, 151, 149, 0.22);
+  }
+
+  body[data-palette="invert"].in-project-view.project-has-sections .fixed-top-header {
+    background: rgba(10, 10, 10, 0.96);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  body.in-project-view.project-has-sections .header-tagline {
+    display: none;
+  }
+}
+
 body.in-project-view .brand-title {
   mix-blend-mode: normal;
   color: var(--cp-950);
