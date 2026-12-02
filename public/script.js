@@ -55,6 +55,12 @@ function prefixProjectImages(project) {
   if (p.heroVideo) p.heroVideo = prefixPath(p.heroVideo);
   if (Array.isArray(p.homeImages)) p.homeImages = p.homeImages.map(prefixPath);
   if (Array.isArray(p.gallery)) p.gallery = p.gallery.map(prefixPath);
+  if (Array.isArray(p.gallerySections)) {
+    p.gallerySections = p.gallerySections.map(sec => ({
+      ...sec,
+      images: Array.isArray(sec.images) ? sec.images.map(prefixPath) : []
+    }));
+  }
   return p;
 }
 
@@ -443,12 +449,16 @@ function updateViewTheme(viewId, targetTab = null) {
   if (viewId === 'home' || viewId === 'grid') {
     document.body.classList.remove('theme-light-header');
     document.body.classList.remove('in-project-view');
+    document.body.classList.remove('project-has-sections');
   } else if (viewId === 'project') {
     document.body.classList.add('theme-light-header');
     document.body.classList.add('in-project-view');
+    const hasSections = Array.isArray(currentProject?.gallerySections) && currentProject.gallerySections.length > 0;
+    document.body.classList.toggle('project-has-sections', hasSections);
   } else {
     document.body.classList.add('theme-light-header');
     document.body.classList.remove('in-project-view');
+    document.body.classList.remove('project-has-sections');
   }
 }
 
@@ -673,6 +683,14 @@ function populateProjectsGrid(category) {
       imgBefore.className = 'grid-comparison-base';
       imgBefore.loading = 'lazy';
 
+      const syncWideComparisonLayout = () => {
+        if (imgBefore.naturalWidth > imgBefore.naturalHeight) {
+          smallCard.classList.add('is-wide');
+        }
+      };
+      imgBefore.addEventListener('load', syncWideComparisonLayout);
+      if (imgBefore.complete) syncWideComparisonLayout();
+
       let afterElem;
       const isVideoAfter = item.video_after || (item.image_after && (item.image_after.endsWith('.webm') || item.image_after.endsWith('.mp4')));
       if (isVideoAfter) {
@@ -774,10 +792,109 @@ function filterProjects(category) {
 /* --------------------------------------------------------------------------
    7. VIEW 3: SINGLE PROJECT & MOMENTUM HORIZONTAL SCROLL
    -------------------------------------------------------------------------- */
+let activeProjectSectionIndex = 0;
+let projectSectionBars = [];
+
+function createProjectMediaSlide(mediaUrl, projectTitle) {
+  const slide = document.createElement('div');
+  slide.className = 'project-img-slide';
+
+  if (mediaUrl.endsWith('.webm') || mediaUrl.endsWith('.mp4')) {
+    const vid = document.createElement('video');
+    vid.src = mediaUrl;
+    vid.autoplay = true;
+    vid.loop = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.className = 'project-slide-media';
+    slide.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.src = mediaUrl;
+    img.alt = projectTitle;
+    img.loading = 'lazy';
+    img.className = 'project-slide-media';
+    slide.appendChild(img);
+  }
+  return slide;
+}
+
+function getProjectStatusText(project, lang = currentLang) {
+  if (!project) return '';
+  if (Array.isArray(project.gallerySections) && project.gallerySections.length > 0) {
+    const sec = project.gallerySections[activeProjectSectionIndex] || project.gallerySections[0];
+    if (sec) {
+      return lang === 'ES' ? (sec.status_es || sec.status_en) : (sec.status_en || sec.status_es);
+    }
+  }
+  return lang === 'ES' ? (project.status_es || project.status) : (project.status_en || project.status);
+}
+
+function formatSectionStatusLabel(sec, lang = currentLang) {
+  const prefix = lang === 'ES' ? 'ESTADO: ' : 'STATUS: ';
+  const val = lang === 'ES' ? (sec.status_es || sec.status_en) : (sec.status_en || sec.status_es);
+  return `${prefix}${val}`;
+}
+
+function applyProjectSectionStatus() {
+  if (!currentProject) return;
+  const statusText = getProjectStatusText(currentProject, currentLang);
+  const pStatus = document.getElementById('p-status');
+  if (pStatus) pStatus.textContent = statusText;
+  const dStatus = document.getElementById('d-status');
+  if (dStatus) dStatus.textContent = statusText;
+
+  projectSectionBars.forEach((entry, idx) => {
+    entry.el.classList.toggle('is-active', idx === activeProjectSectionIndex);
+  });
+}
+
+function updateProjectSectionStatusFromScroll() {
+  if (currentView !== 'project' || !currentProject || projectSectionBars.length === 0) return;
+
+  const track = document.getElementById('project-gallery-track');
+  const wrapper = document.querySelector('.project-view-wrapper');
+  let newIndex = 0;
+
+  if (window.innerWidth >= 768 && track) {
+    const threshold = track.scrollLeft + track.clientWidth * 0.42;
+    if (track.scrollLeft > 10) {
+      projectSectionBars.forEach((entry, idx) => {
+        if (entry.el.offsetLeft <= threshold) {
+          newIndex = idx;
+        }
+      });
+    }
+  } else if (wrapper) {
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const threshold = wrapperRect.top + wrapper.clientHeight * 0.42;
+    if (wrapper.scrollTop > 10) {
+      projectSectionBars.forEach((entry, idx) => {
+        if (entry.el.getBoundingClientRect().top <= threshold) {
+          newIndex = idx;
+        }
+      });
+    }
+  }
+
+  if (newIndex !== activeProjectSectionIndex) {
+    activeProjectSectionIndex = newIndex;
+    applyProjectSectionStatus();
+  }
+}
+
 function openProject(projectId) {
   const project = ARCHITECTURE_DATA.find(p => p.id === projectId);
   if (!project) return;
   currentProject = project;
+  activeProjectSectionIndex = 0;
+  projectSectionBars = [];
+
+  const hasSections = Array.isArray(project.gallerySections) && project.gallerySections.length > 0;
+  const wrapper = document.querySelector('.project-view-wrapper');
+  if (wrapper) {
+    wrapper.classList.toggle('has-sections', hasSections);
+  }
 
   const track = document.getElementById('project-gallery-track');
   if (track) {
@@ -801,31 +918,37 @@ function openProject(projectId) {
       track.appendChild(vidSlide);
     }
 
-    project.gallery.forEach(mediaUrl => {
-      const slide = document.createElement('div');
-      slide.className = 'project-img-slide';
+    if (hasSections) {
+      const isEs = currentLang === 'ES';
+      project.gallerySections.forEach((sec, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'project-section-bar' + (idx === 0 ? ' is-active' : '');
+        bar.dataset.sectionId = sec.id;
 
-      if (mediaUrl.endsWith('.webm') || mediaUrl.endsWith('.mp4')) {
-        const vid = document.createElement('video');
-        vid.src = mediaUrl;
-        vid.autoplay = true;
-        vid.loop = true;
-        vid.muted = true;
-        vid.playsInline = true;
-        vid.className = 'project-slide-media';
-        slide.appendChild(vid);
-      } else {
-        const img = document.createElement('img');
-        img.src = mediaUrl;
-        img.alt = project.title;
-        img.loading = 'lazy';
-        img.className = 'project-slide-media';
-        slide.appendChild(img);
-      }
-      track.appendChild(slide);
-    });
+        const barTitle = document.createElement('span');
+        barTitle.className = 'project-section-bar-title';
+        barTitle.textContent = isEs ? (sec.label_es || sec.label_en) : (sec.label_en || sec.label_es);
+
+        const barStatus = document.createElement('span');
+        barStatus.className = 'project-section-bar-status';
+        barStatus.textContent = formatSectionStatusLabel(sec, currentLang);
+
+        bar.appendChild(barTitle);
+        bar.appendChild(barStatus);
+        track.appendChild(bar);
+        projectSectionBars.push({ el: bar, section: sec });
+
+        (sec.images || []).forEach(mediaUrl => {
+          track.appendChild(createProjectMediaSlide(mediaUrl, project.title));
+        });
+      });
+    } else {
+      project.gallery.forEach(mediaUrl => {
+        track.appendChild(createProjectMediaSlide(mediaUrl, project.title));
+      });
+    }
+
     track.scrollTo({ left: 0, top: 0, behavior: 'instant' });
-    const wrapper = document.querySelector('.project-view-wrapper');
     if (wrapper) {
       wrapper.scrollTop = 0;
     }
@@ -842,8 +965,6 @@ function openProject(projectId) {
   if (pSurf) pSurf.textContent = project.surface;
   const pType = document.getElementById('p-type');
   if (pType) pType.textContent = currentLang === 'ES' ? (project.type_es || project.type) : (project.type_en || project.type);
-  const pStatus = document.getElementById('p-status');
-  if (pStatus) pStatus.textContent = currentLang === 'ES' ? (project.status_es || project.status) : (project.status_en || project.status);
   const pPhoto = document.getElementById('p-photo');
   if (pPhoto) pPhoto.textContent = project.photographer;
 
@@ -858,12 +979,12 @@ function openProject(projectId) {
   if (dSurf) dSurf.textContent = project.surface;
   const dType = document.getElementById('d-type');
   if (dType) dType.textContent = currentLang === 'ES' ? (project.type_es || project.type) : (project.type_en || project.type);
-  const dStatus = document.getElementById('d-status');
-  if (dStatus) dStatus.textContent = currentLang === 'ES' ? (project.status_es || project.status) : (project.status_en || project.status);
   const dPhoto = document.getElementById('d-photo');
   if (dPhoto) dPhoto.textContent = project.photographer;
   const dDesc = document.getElementById('drawer-project-desc');
   if (dDesc) dDesc.textContent = currentLang === 'ES' ? (project.desc_es || project.desc_en) : (project.desc_en || project.desc_es);
+
+  applyProjectSectionStatus();
 
   targetScrollLeft = 0;
   isScrollLoopRunning = false;
@@ -877,9 +998,19 @@ let isScrollLoopRunning = false;
 
 function setupProjectScrollSync() {
   const track = document.getElementById('project-gallery-track');
+  const wrapper = document.querySelector('.project-view-wrapper');
   if (!track) return;
 
-  track.addEventListener('scroll', updateProjectProgressBar);
+  track.addEventListener('scroll', () => {
+    updateProjectProgressBar();
+    updateProjectSectionStatusFromScroll();
+  });
+
+  if (wrapper) {
+    wrapper.addEventListener('scroll', updateProjectSectionStatusFromScroll, { passive: true });
+  }
+
+  window.addEventListener('resize', updateProjectSectionStatusFromScroll);
 
   function scrollAnimationLoop() {
     if (currentView !== 'project') {
@@ -1174,7 +1305,7 @@ function applyLanguageTranslations(lang) {
     if (pType) pType.textContent = lang === 'ES' ? (currentProject.type_es || currentProject.type) : (currentProject.type_en || currentProject.type);
 
     const pStatus = document.getElementById('p-status');
-    if (pStatus) pStatus.textContent = lang === 'ES' ? (currentProject.status_es || currentProject.status) : (currentProject.status_en || currentProject.status);
+    if (pStatus) pStatus.textContent = getProjectStatusText(currentProject, lang);
 
     const dLoc = document.getElementById('d-loc');
     if (dLoc) dLoc.textContent = lang === 'ES' ? (currentProject.location_es || currentProject.location) : (currentProject.location_en || currentProject.location);
@@ -1183,7 +1314,14 @@ function applyLanguageTranslations(lang) {
     if (dType) dType.textContent = lang === 'ES' ? (currentProject.type_es || currentProject.type) : (currentProject.type_en || currentProject.type);
 
     const dStatus = document.getElementById('d-status');
-    if (dStatus) dStatus.textContent = lang === 'ES' ? (currentProject.status_es || currentProject.status) : (currentProject.status_en || currentProject.status);
+    if (dStatus) dStatus.textContent = getProjectStatusText(currentProject, lang);
+
+    projectSectionBars.forEach(({ el, section }) => {
+      const titleEl = el.querySelector('.project-section-bar-title');
+      const statusEl = el.querySelector('.project-section-bar-status');
+      if (titleEl) titleEl.textContent = lang === 'ES' ? (section.label_es || section.label_en) : (section.label_en || section.label_es);
+      if (statusEl) statusEl.textContent = formatSectionStatusLabel(section, lang);
+    });
 
     const dDesc = document.getElementById('drawer-project-desc');
     if (dDesc) dDesc.textContent = lang === 'ES' ? (currentProject.desc_es || currentProject.desc_en) : (currentProject.desc_en || currentProject.desc_es);

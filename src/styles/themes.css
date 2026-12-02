@@ -625,6 +625,26 @@ body[data-palette="invert"] .grid-comparison-badge {
   border-color: rgba(0, 0, 0, 0.4);
 }
 
+body[data-palette="invert"] .project-section-bar {
+  background-color: #111111;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body[data-palette="invert"] .project-section-bar.is-active {
+  background-color: #181818;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+body[data-palette="invert"] .project-section-bar-title {
+  color: #ffffff;
+}
+
+body[data-palette="invert"] .project-section-bar-status {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
 /* Badge flotante del cursor en Modo Invertido: Fondo blanco puro con letras negras azabache */
 body[data-palette="invert"] .cursor-content {
   background-color: #ffffff;

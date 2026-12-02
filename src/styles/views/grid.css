@@ -145,10 +145,11 @@ body.view-residencial-active #view-grid {
   width: 100%;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: flex-start;
   align-items: stretch;
   gap: 0;
-  border-bottom: 1px solid var(--cp-100);
+  border-bottom: none;
   animation: editorialFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
@@ -156,7 +157,7 @@ body.view-residencial-active #view-grid {
 .grid-small-project-card {
   position: relative;
   border-right: 1px solid var(--cp-100);
-  border-bottom: none;
+  border-bottom: 1px solid var(--cp-100);
   background-color: transparent !important;
   cursor: pointer;
   user-select: none;
@@ -169,6 +170,7 @@ body.view-residencial-active #view-grid {
   justify-content: flex-start;
   align-items: flex-start;
   width: auto;
+  max-width: 100%;
   flex: 0 0 auto;
   box-sizing: border-box;
 }
@@ -199,10 +201,32 @@ body.view-residencial-active #view-grid {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   display: block;
   transition: opacity 0.35s ease-in-out;
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .grid-small-project-card.is-wide {
+    width: 50%;
+    flex: 0 0 50%;
+  }
+
+  .grid-small-project-card.is-wide .grid-comparison-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+  }
+
+  .grid-small-project-card.is-wide .grid-comparison-base {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+  }
 }
 
 video.grid-comparison-overlay-img {

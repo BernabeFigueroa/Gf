@@ -194,9 +194,9 @@
       "type_es": "ARQUITECTURA & INTERIORES",
       "type_en": "ARCHITECTURE & INTERIORS",
       "type": "ARQUITECTURA & INTERIORES",
-      "status_es": "EN EJECUCIÓN",
-      "status_en": "IN PROGRESS",
-      "status": "IN PROGRESS",
+      "status_es": "FINALIZADO",
+      "status_en": "COMPLETED",
+      "status": "COMPLETED",
       "photographer": "-",
       "heroImage": "/images/Residencial/BM/bm-1.webp",
       "showInHome": false,
@@ -205,11 +205,44 @@
         "/images/Residencial/BM/bm-4.webp"
       ],
       "gallery": [
+        "/images/Residencial/BM/proyectobm1.webp",
+        "/images/Residencial/BM/proyectobm2.webp",
+        "/images/Residencial/BM/proyectobm3.webp",
+        "/images/Residencial/BM/proyectobm4.webp",
         "/images/Residencial/BM/bm-1.webp",
         "/images/Residencial/BM/bm-3.webp",
         "/images/Residencial/BM/bm-5.webp",
         "/images/Residencial/BM/bm-4.webp",
         "/images/Residencial/BM/bm-2.webp"
+      ],
+      "gallerySections": [
+        {
+          "id": "resultado",
+          "label_es": "RESULTADO",
+          "label_en": "RESULT",
+          "status_es": "FINALIZADO",
+          "status_en": "COMPLETED",
+          "images": [
+            "/images/Residencial/BM/proyectobm1.webp",
+            "/images/Residencial/BM/proyectobm2.webp",
+            "/images/Residencial/BM/proyectobm3.webp",
+            "/images/Residencial/BM/proyectobm4.webp"
+          ]
+        },
+        {
+          "id": "render",
+          "label_es": "RENDER",
+          "label_en": "RENDER",
+          "status_es": "EN EJECUCIÓN",
+          "status_en": "IN PROGRESS",
+          "images": [
+            "/images/Residencial/BM/bm-1.webp",
+            "/images/Residencial/BM/bm-3.webp",
+            "/images/Residencial/BM/bm-5.webp",
+            "/images/Residencial/BM/bm-4.webp",
+            "/images/Residencial/BM/bm-2.webp"
+          ]
+        }
       ],
       "desc_es": "Intervención de arquitectura e interiorismo residencial contemporáneo. Espacios cálidos articulados mediante texturas minerales, maderas nobles e iluminación escenográfica integrada.",
       "desc_en": "Contemporary residential architecture and interior design project. Warm spatial articulation through mineral surfaces, refined timber, and bespoke integrated ambient lighting."
@@ -369,6 +402,34 @@
       "image": "/images/AntesYDespues/Super/super-despues.webm",
       "desc_es": "Reconversión y puesta en valor de cochera en minimarket comercial con mobiliario a medida e iluminación lineal.",
       "desc_en": "Transformation of a residential garage into a contemporary commercial minimarket with custom shelving and lighting."
+    },
+    {
+      "id": "proyecto-bm-living-antes-despues",
+      "title_es": "PROYECTO BM · LIVING & COMEDOR — ANTES & DESPUÉS",
+      "title_en": "BM PROJECT · LIVING & DINING — BEFORE & AFTER",
+      "title": "PROYECTO BM · LIVING & COMEDOR — ANTES & DESPUÉS",
+      "type_es": "RESIDENCIAL / ANTES & DESPUÉS",
+      "type_en": "RESIDENTIAL / BEFORE & AFTER",
+      "type": "RESIDENCIAL / ANTES & DESPUÉS",
+      "image_before": "/images/Residencial/BM/bm-3.webp",
+      "image_after": "/images/Residencial/BM/proyectobm2.webp",
+      "image": "/images/Residencial/BM/proyectobm2.webp",
+      "desc_es": "Del render 3D a la obra ejecutada: integración de living, comedor y cocina con mobiliario a medida, iluminación cálida y texturas en madera.",
+      "desc_en": "From 3D visualization to built reality: seamless integration of living, dining, and kitchen with bespoke joinery, warm lighting, and timber textures."
+    },
+    {
+      "id": "proyecto-bm-barra-antes-despues",
+      "title_es": "PROYECTO BM · ISLA & ESTAR — ANTES & DESPUÉS",
+      "title_en": "BM PROJECT · ISLAND & LOUNGE — BEFORE & AFTER",
+      "title": "PROYECTO BM · ISLA & ESTAR — ANTES & DESPUÉS",
+      "type_es": "RESIDENCIAL / ANTES & DESPUÉS",
+      "type_en": "RESIDENTIAL / BEFORE & AFTER",
+      "type": "RESIDENCIAL / ANTES & DESPUÉS",
+      "image_before": "/images/Residencial/BM/bm-1.webp",
+      "image_after": "/images/Residencial/BM/proyectobm3.webp",
+      "image": "/images/Residencial/BM/proyectobm3.webp",
+      "desc_es": "Evolución espacial de propuesta proyectual a vivienda terminada: barra curva en piedra blanca, revestimiento varillado y cortinado integral.",
+      "desc_en": "Spatial evolution from design proposal to finished residence: curved white stone island, fluted timber cladding, and full-height drapery."
     }
   ]
 }

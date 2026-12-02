@@ -78,6 +78,9 @@
     padding-right: 0;
     box-sizing: border-box;
   }
+  .project-view-wrapper.has-sections {
+    padding-top: calc(3.15rem + env(safe-area-inset-top, 0px));
+  }
   .project-gallery-track {
     display: flex;
     flex-direction: column;
@@ -104,6 +107,86 @@
     object-fit: cover;
     margin: 0;
     padding: 0;
+  }
+}
+
+/* Section Divider Bars (Resultado / Render): Horizontal on Mobile, Vertical on Desktop */
+.project-section-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  background-color: #241110;
+  border-top: 1px solid rgba(244, 151, 149, 0.25);
+  border-bottom: 1px solid rgba(244, 151, 149, 0.25);
+  box-sizing: border-box;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.project-section-bar-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fca5a5;
+  line-height: 1;
+}
+
+.project-section-bar-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f7b2b0;
+  padding: 4px 10px;
+  border: 1px solid rgba(244, 151, 149, 0.35);
+  background-color: rgba(244, 151, 149, 0.08);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.project-section-bar.is-active {
+  background-color: #2a1413;
+  border-color: rgba(244, 151, 149, 0.42);
+}
+
+@media (min-width: 768px) {
+  .project-section-bar {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4rem;
+    padding: 1.5rem 0.5rem;
+    border-top: none;
+    border-bottom: none;
+    border-left: 1px solid rgba(244, 151, 149, 0.25);
+    border-right: 1px solid rgba(244, 151, 149, 0.25);
+  }
+
+  .project-section-bar-title,
+  .project-section-bar-status {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+
+  .project-section-bar-title {
+    font-size: 1.05rem;
+    letter-spacing: 0.24em;
+  }
+
+  .project-section-bar-status {
+    padding: 8px 4px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
   }
 }
 
